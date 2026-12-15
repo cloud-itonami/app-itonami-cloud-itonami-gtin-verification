@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-gtin-verification
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gtinverification.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-gtin-verification")
+  (:iri-base "https://itonami.cloud/ns/gtin-verification#")
+
+  (class :gtin-verification/BarcodeRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-verification/DomainGovernedArtifact])
+    (:primary-key :gtin-verification/entityId)
+    (:required [:gtin-verification/entityId :gtin-verification/gtinCode :gtin-verification/gtinFormat :gtin-verification/checkDigit :gtin-verification/submittedAt :gtin-verification/isActive])
+    (:invariant "All verification results must be evaluated against the active GovernancePolicy before final disposition; no result may bypass the risk-thres")
+    (:meaning "Governor"))
+
+  (class :gtin-verification/VerificationResult
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-verification/DomainGovernedArtifact])
+    (:primary-key :gtin-verification/entityId)
+    (:required [:gtin-verification/entityId :gtin-verification/checkDigitValid :gtin-verification/duplicateDetected :gtin-verification/riskScore :gtin-verification/verifiedAt :gtin-verification/verificationStatus])
+    (:invariant "Each BarcodeRecord submission must be processed by exactly one Actor instance; concurrent processing of the same GTIN is rejected to prevent")
+    (:meaning "Actor"))
+
+  (class :gtin-verification/CounterfeitSignal
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-verification/DomainGovernedArtifact])
+    (:primary-key :gtin-verification/entityId)
+    (:required [:gtin-verification/entityId :gtin-verification/signalType :gtin-verification/severityLevel :gtin-verification/detectedAt :gtin-verification/isResolved])
+    (:invariant "Counterfeit signals must be correlated with prior VerificationResults for the same GTIN across different SellerProfiles before flagging as d")
+    (:meaning "Advisor"))
+
+  (class :gtin-verification/SellerProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-verification/DomainGovernedArtifact])
+    (:primary-key :gtin-verification/entityId)
+    (:required [:gtin-verification/entityId :gtin-verification/sellerId :gtin-verification/sellerName :gtin-verification/registrationDate :gtin-verification/trustTier :gtin-verification/totalSubmissions])
+    (:invariant "All AuditLedgerEntry records are append-only; no existing entry may be modified or deleted once written to the store.")
+    (:meaning "Store"))
+
+  (class :gtin-verification/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-verification/DomainGovernedArtifact])
+    (:primary-key :gtin-verification/entityId)
+    (:required [:gtin-verification/entityId :gtin-verification/entryType :gtin-verification/actorId :gtin-verification/occurredAt :gtin-verification/isImmutable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit record capturing a verification event, decision, or governance action."))
+
+  (class :gtin-verification/GovernancePolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:gtin-verification/DomainGovernedArtifact])
+    (:primary-key :gtin-verification/entityId)
+    (:required [:gtin-verification/entityId :gtin-verification/policyName :gtin-verification/riskThreshold :gtin-verification/duplicateThreshold :gtin-verification/effectiveFrom :gtin-verification/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A governance rule or policy governing GTIN verification thresholds, escalation criteria, and counterfeit-detection parameters."))
+
+  (relation :gtin-verification/barcodeHasVerification
+    (:from :gtin-verification/BarcodeRecord)
+    (:to :gtin-verification/VerificationResult)
+    (:foreign-key :gtin-verification/entityId))
+
+  (relation :gtin-verification/verificationTriggeredSignal
+    (:from :gtin-verification/VerificationResult)
+    (:to :gtin-verification/CounterfeitSignal)
+    (:foreign-key :gtin-verification/entityId))
+
+  (relation :gtin-verification/sellerSubmittedBarcode
+    (:from :gtin-verification/SellerProfile)
+    (:to :gtin-verification/BarcodeRecord)
+    (:foreign-key :gtin-verification/entityId))
+
+  (relation :gtin-verification/auditCoversVerification
+    (:from :gtin-verification/AuditLedgerEntry)
+    (:to :gtin-verification/VerificationResult)
+    (:foreign-key :gtin-verification/entityId))
+
+  (relation :gtin-verification/policyGovernsVerification
+    (:from :gtin-verification/GovernancePolicy)
+    (:to :gtin-verification/VerificationResult)
+    (:foreign-key :gtin-verification/entityId))
+
+  (action :gtin-verification/run-check-digit-verification
+    (:target :gtin-verification/BarcodeRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Computes the GTIN check digit and validates the barcode format, producing a VerificationResult."))
+
+  (action :gtin-verification/flag-counterfeit-signal
+    (:target :gtin-verification/CounterfeitSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a counterfeit signal when duplicate/reuse detection identifies a gray-market or reused GTIN."))
+
+  (action :gtin-verification/escalate-verification
+    (:target :gtin-verification/VerificationResult)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Escalates a verification result to manual review when the risk score exceeds the governance threshold."))
+
+  (action :gtin-verification/resolve-counterfeit-signal
+    (:target :gtin-verification/CounterfeitSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a counterfeit signal as investigated and resolved, recording the outcome in the audit ledger."))
+
+  (action :gtin-verification/suspend-seller-profile
+    (:target :gtin-verification/SellerProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Suspends a seller profile when duplicate detection exceeds the configured governance threshold."))
+
+  (action :gtin-verification/record-audit-entry
+    (:target :gtin-verification/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit ledger entry capturing a verification event, decision, or governance action."))
+
+)
