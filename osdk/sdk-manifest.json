@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-gtin-ver-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiGtinVerificati",
+  "ontologySha256": "690a72ef5ff9c6571c72a034cb152df5769ff52ea2cb6ac11b1009fdc47f2f2e",
+  "ontologyMetadataSha256": "547b204d135fd7c48085c2d5435f7f371ee5a05d5aea86db50910c9a1f8ca0e5",
+  "sdkTreeSha256": "3cf389017edc32deaaa7fd73dba70f3fc09507a04e438e8ecfd7c9839b31afcd",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "03be861e6bdb4756d31d312c013057e1bd912e1db8462c8c244f2ab557dabfda"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "d9e195f38ce52bca02634fb46a138960449ba3ee1d7e3812c97bbc294fa9a79a"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "902a32ff57e311de18cd5d257026dbf2ca6eb51e8d0375a8915ce7a6e1c303d7"
+    },
+    {
+      "path": "sdk/ontology/actions/escalateVerification.ts",
+      "sha256": "ee90ad1786f88f55c7c320f78785a90371ab0c76305fd9137447f6ca15889a36"
+    },
+    {
+      "path": "sdk/ontology/actions/flagCounterfeitSignal.ts",
+      "sha256": "862985d31be9e218afd234aa1bcb686abd1c87a99d669cc0f579882f1835dcaf"
+    },
+    {
+      "path": "sdk/ontology/actions/recordAuditEntry.ts",
+      "sha256": "f9bcb14aed4b8b5c0830e94d0955defcb06911bf30034ce63d28d22c5d713890"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveCounterfeitSignal.ts",
+      "sha256": "d34b208fa7f3f228c516b086fd5a91c78c00eb452cc8ec98f96ac1076b002109"
+    },
+    {
+      "path": "sdk/ontology/actions/runCheckDigitVerification.ts",
+      "sha256": "74d08f36a86763abd307eb1e073947221a08454f160a8db45946a414bc048ede"
+    },
+    {
+      "path": "sdk/ontology/actions/suspendSellerProfile.ts",
+      "sha256": "80d83567082cc5665ec00af3dd662ee4120c261c6e79c57a09e7184118d6a0c7"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "df67240f7f835be959d72eeded092d3444807fdf7f241a5438e828d2e61f45c5"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "ca40b1227b9ce74951f586b011c23c0d9d7376ef80c95829f1296b882e150a5d"
+    },
+    {
+      "path": "sdk/ontology/objects/AuditLedgerEntry.ts",
+      "sha256": "9e883d844bdb40084836ccd79a6f78c8053b21e234d4ecfe2d8155a4021b3cfb"
+    },
+    {
+      "path": "sdk/ontology/objects/BarcodeRecord.ts",
+      "sha256": "ffd899b8fca0f58a07c459e1dbcdd8ccaa4f6e666b40833ef279da381fbf6b6d"
+    },
+    {
+      "path": "sdk/ontology/objects/CounterfeitSignal.ts",
+      "sha256": "d11cb4f646fec83e8a2a64d6f7b30d5a3058e8b49df2577d8facd4e24b95c929"
+    },
+    {
+      "path": "sdk/ontology/objects/GovernancePolicy.ts",
+      "sha256": "27c78e50a19c5159e1019e8e2eccdc44b726330227893f9c3b001fd14e1d379c"
+    },
+    {
+      "path": "sdk/ontology/objects/SellerProfile.ts",
+      "sha256": "34ca2b2c2cd0019f2bed37a5e6e38805e021ea3d7ac5ea1193d4879357692e86"
+    },
+    {
+      "path": "sdk/ontology/objects/VerificationResult.ts",
+      "sha256": "d8b77f217a9d4e6d532a3901808b3c85e98a7b8b7aba87d817fc87ec261e2a57"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
