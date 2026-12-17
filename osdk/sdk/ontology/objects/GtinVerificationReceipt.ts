@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VerificationResult } from './VerificationResult.js';
-import type { SellerProfile } from './SellerProfile.js';
+import type { GtinVerificationSchemeEntry } from './GtinVerificationSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace BarcodeRecord {
+export namespace GtinVerificationReceipt {
   export type PropertyKeys =
-    | 'checkDigit'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'gtinCode'
-    | 'gtinFormat'
-    | 'isActive'
-    | 'submittedAt'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly sellerProfile: $SingleLinkAccessor<SellerProfile>;
-    readonly verificationResults: VerificationResult.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<GtinVerificationSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckDigit'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkDigit: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace BarcodeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +70,39 @@ export namespace BarcodeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GtinCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly gtinCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GtinFormat'
+     *   display name: 'ReceiptId'
      */
-    readonly gtinFormat: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmittedAt'
+     *   display name: 'RootCid'
      */
-    readonly submittedAt: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace BarcodeRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<BarcodeRecord, BarcodeRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<GtinVerificationReceipt, GtinVerificationReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BarcodeRecord.Props = keyof BarcodeRecord.Props,
-  > = $Osdk.Instance<BarcodeRecord, OPTIONS, K>;
+    K extends keyof GtinVerificationReceipt.Props = keyof GtinVerificationReceipt.Props,
+  > = $Osdk.Instance<GtinVerificationReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BarcodeRecord.Props = keyof BarcodeRecord.Props,
+    K extends keyof GtinVerificationReceipt.Props = keyof GtinVerificationReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface BarcodeRecord extends $ObjectTypeDefinition {
+export interface GtinVerificationReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'BarcodeRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'GtinVerificationReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: BarcodeRecord.ObjectSet;
-    props: BarcodeRecord.Props;
-    linksType: BarcodeRecord.Links;
-    strictProps: BarcodeRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'BarcodeRecord';
-    description: 'A GTIN-family barcode (GTIN-8/12/13/14, UPC/EAN/JAN) submitted for verification.';
-    displayName: 'Barcode Record';
+    objectSet: GtinVerificationReceipt.ObjectSet;
+    props: GtinVerificationReceipt.Props;
+    linksType: GtinVerificationReceipt.Links;
+    strictProps: GtinVerificationReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'GtinVerificationReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for GTIN-VERIFICATION.';
+    displayName: 'GTIN-VERIFICATION Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface BarcodeRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sellerProfile: $ObjectMetadata.Link<SellerProfile, false>;
-      verificationResults: $ObjectMetadata.Link<VerificationResult, true>;
+      schemeEntry: $ObjectMetadata.Link<GtinVerificationSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CheckDigit'
+       *   display name: 'CanonicalTargetId'
        */
-      checkDigit: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +193,6 @@ export interface BarcodeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +205,39 @@ export interface BarcodeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GtinCode'
+       *   display name: 'OntologyVerificationState'
        */
-      gtinCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GtinFormat'
+       *   display name: 'ReceiptId'
        */
-      gtinFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'RepositoryAnchorId'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmittedAt'
+       *   display name: 'RootCid'
        */
-      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface BarcodeRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.BarcodeRecord';
+    rid: 'ri.GtinVerificationReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const BarcodeRecord = {
+export const GtinVerificationReceipt = {
   type: 'object',
-  apiName: 'BarcodeRecord',
+  apiName: 'GtinVerificationReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.BarcodeRecord',
+    rid: 'ri.GtinVerificationReceipt',
   },
-} satisfies BarcodeRecord & { internalDoNotUseMetadata: { rid: string } } as BarcodeRecord;
+} satisfies GtinVerificationReceipt & { internalDoNotUseMetadata: { rid: string } } as GtinVerificationReceipt;
