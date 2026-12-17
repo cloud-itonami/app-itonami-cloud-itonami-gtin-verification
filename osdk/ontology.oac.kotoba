@@ -6,117 +6,91 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-gtin-verification")
   (:iri-base "https://itonami.cloud/ns/gtin-verification#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :gtin-verification/BarcodeRecord
+  (class :gtin-verification/GtinVerificationSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-verification/DomainGovernedArtifact])
-    (:primary-key :gtin-verification/entityId)
-    (:required [:gtin-verification/entityId :gtin-verification/gtinCode :gtin-verification/gtinFormat :gtin-verification/checkDigit :gtin-verification/submittedAt :gtin-verification/isActive])
-    (:invariant "All verification results must be evaluated against the active GovernancePolicy before final disposition; no result may bypass the risk-thres")
-    (:meaning "Governor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-verification/schemeEntryId)
+    (:required [:gtin-verification/schemeEntryId :gtin-verification/schemeCode :gtin-verification/canonicalParentScheme :gtin-verification/codebookDigest :gtin-verification/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (GTIN-VERIFICATION)"))
 
-  (class :gtin-verification/VerificationResult
+  (class :gtin-verification/GtinVerificationConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-verification/DomainGovernedArtifact])
-    (:primary-key :gtin-verification/entityId)
-    (:required [:gtin-verification/entityId :gtin-verification/checkDigitValid :gtin-verification/duplicateDetected :gtin-verification/riskScore :gtin-verification/verifiedAt :gtin-verification/verificationStatus])
-    (:invariant "Each BarcodeRecord submission must be processed by exactly one Actor instance; concurrent processing of the same GTIN is rejected to prevent")
-    (:meaning "Actor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-verification/conceptNodeId)
+    (:required [:gtin-verification/conceptNodeId :gtin-verification/classificationCode :gtin-verification/canonicalLabel :gtin-verification/hierarchyDepth :gtin-verification/parentConceptCode :gtin-verification/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in GTIN-VERIFICATION hierarchy"))
 
-  (class :gtin-verification/CounterfeitSignal
+  (class :gtin-verification/GtinVerificationCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-verification/DomainGovernedArtifact])
-    (:primary-key :gtin-verification/entityId)
-    (:required [:gtin-verification/entityId :gtin-verification/signalType :gtin-verification/severityLevel :gtin-verification/detectedAt :gtin-verification/isResolved])
-    (:invariant "Counterfeit signals must be correlated with prior VerificationResults for the same GTIN across different SellerProfiles before flagging as d")
-    (:meaning "Advisor"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-verification/crosswalkEdgeId)
+    (:required [:gtin-verification/crosswalkEdgeId :gtin-verification/targetSchemeCode :gtin-verification/targetConceptCode :gtin-verification/mappingRelation :gtin-verification/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for GTIN-VERIFICATION"))
 
-  (class :gtin-verification/SellerProfile
+  (class :gtin-verification/GtinVerificationReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:gtin-verification/DomainGovernedArtifact])
-    (:primary-key :gtin-verification/entityId)
-    (:required [:gtin-verification/entityId :gtin-verification/sellerId :gtin-verification/sellerName :gtin-verification/registrationDate :gtin-verification/trustTier :gtin-verification/totalSubmissions])
-    (:invariant "All AuditLedgerEntry records are append-only; no existing entry may be modified or deleted once written to the store.")
-    (:meaning "Store"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtin-verification/receiptId)
+    (:required [:gtin-verification/receiptId :gtin-verification/rootCid :gtin-verification/storageBackend :gtin-verification/verifiedAt :gtin-verification/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for GTIN-VERIFICATION"))
 
-  (class :gtin-verification/AuditLedgerEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:gtin-verification/DomainGovernedArtifact])
-    (:primary-key :gtin-verification/entityId)
-    (:required [:gtin-verification/entityId :gtin-verification/entryType :gtin-verification/actorId :gtin-verification/occurredAt :gtin-verification/isImmutable])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An immutable audit record capturing a verification event, decision, or governance action."))
+  (relation :gtin-verification/schemeToConceptNodes
+    (:from :gtin-verification/GtinVerificationSchemeEntry)
+    (:to :gtin-verification/GtinVerificationConceptNode)
+    (:foreign-key :gtin-verification/schemeEntryId))
 
-  (class :gtin-verification/GovernancePolicy
-    (:extends [:kotoba/Resource])
-    (:implements [:gtin-verification/DomainGovernedArtifact])
-    (:primary-key :gtin-verification/entityId)
-    (:required [:gtin-verification/entityId :gtin-verification/policyName :gtin-verification/riskThreshold :gtin-verification/duplicateThreshold :gtin-verification/effectiveFrom :gtin-verification/isActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A governance rule or policy governing GTIN verification thresholds, escalation criteria, and counterfeit-detection parameters."))
+  (relation :gtin-verification/conceptToCrosswalkEdges
+    (:from :gtin-verification/GtinVerificationConceptNode)
+    (:to :gtin-verification/GtinVerificationCrosswalkEdge)
+    (:foreign-key :gtin-verification/conceptNodeId))
 
-  (relation :gtin-verification/barcodeHasVerification
-    (:from :gtin-verification/BarcodeRecord)
-    (:to :gtin-verification/VerificationResult)
-    (:foreign-key :gtin-verification/entityId))
+  (relation :gtin-verification/schemeToReceipts
+    (:from :gtin-verification/GtinVerificationSchemeEntry)
+    (:to :gtin-verification/GtinVerificationReceipt)
+    (:foreign-key :gtin-verification/schemeEntryId))
 
-  (relation :gtin-verification/verificationTriggeredSignal
-    (:from :gtin-verification/VerificationResult)
-    (:to :gtin-verification/CounterfeitSignal)
-    (:foreign-key :gtin-verification/entityId))
+  (cross-relation :gtin-verification/gtinVerificationToRepositoryAnchor
+    (:from :gtin-verification/GtinVerificationSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :gtin-verification/repositoryAnchorId))
 
-  (relation :gtin-verification/sellerSubmittedBarcode
-    (:from :gtin-verification/SellerProfile)
-    (:to :gtin-verification/BarcodeRecord)
-    (:foreign-key :gtin-verification/entityId))
+  (cross-relation :gtin-verification/gtinVerificationToCanonicalParent
+    (:from :gtin-verification/GtinVerificationSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :gtin-verification/canonicalTargetId))
 
-  (relation :gtin-verification/auditCoversVerification
-    (:from :gtin-verification/AuditLedgerEntry)
-    (:to :gtin-verification/VerificationResult)
-    (:foreign-key :gtin-verification/entityId))
-
-  (relation :gtin-verification/policyGovernsVerification
-    (:from :gtin-verification/GovernancePolicy)
-    (:to :gtin-verification/VerificationResult)
-    (:foreign-key :gtin-verification/entityId))
-
-  (action :gtin-verification/run-check-digit-verification
-    (:target :gtin-verification/BarcodeRecord)
+  (action :gtin-verification/confirm-taxonomy-scheme
+    (:target :gtin-verification/GtinVerificationSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Computes the GTIN check digit and validates the barcode format, producing a VerificationResult."))
+    (:meaning "Confirm GTIN-VERIFICATION scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :gtin-verification/flag-counterfeit-signal
-    (:target :gtin-verification/CounterfeitSignal)
+  (action :gtin-verification/register-concept-node
+    (:target :gtin-verification/GtinVerificationConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or updates a counterfeit signal when duplicate/reuse detection identifies a gray-market or reused GTIN."))
+    (:meaning "Deterministically register a GTIN-VERIFICATION concept node from the official codebook."))
 
-  (action :gtin-verification/escalate-verification
-    (:target :gtin-verification/VerificationResult)
+  (action :gtin-verification/record-crosswalk-edge
+    (:target :gtin-verification/GtinVerificationCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Escalates a verification result to manual review when the risk score exceeds the governance threshold."))
-
-  (action :gtin-verification/resolve-counterfeit-signal
-    (:target :gtin-verification/CounterfeitSignal)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a counterfeit signal as investigated and resolved, recording the outcome in the audit ledger."))
-
-  (action :gtin-verification/suspend-seller-profile
-    (:target :gtin-verification/SellerProfile)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Suspends a seller profile when duplicate detection exceeds the configured governance threshold."))
-
-  (action :gtin-verification/record-audit-entry
-    (:target :gtin-verification/AuditLedgerEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Appends an immutable audit ledger entry capturing a verification event, decision, or governance action."))
+    (:meaning "Record a verified crosswalk edge from GTIN-VERIFICATION."))
 
 )

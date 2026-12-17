@@ -1,6 +1,6 @@
-export { AuditLedgerEntry } from './objects/AuditLedgerEntry.js';
-export { BarcodeRecord } from './objects/BarcodeRecord.js';
-export { CounterfeitSignal } from './objects/CounterfeitSignal.js';
-export { GovernancePolicy } from './objects/GovernancePolicy.js';
-export { SellerProfile } from './objects/SellerProfile.js';
-export { VerificationResult } from './objects/VerificationResult.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { GtinVerificationConceptNode } from './objects/GtinVerificationConceptNode.js';
+export { GtinVerificationCrosswalkEdge } from './objects/GtinVerificationCrosswalkEdge.js';
+export { GtinVerificationReceipt } from './objects/GtinVerificationReceipt.js';
+export { GtinVerificationSchemeEntry } from './objects/GtinVerificationSchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
